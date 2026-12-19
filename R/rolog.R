@@ -83,15 +83,36 @@
     return(FALSE)
 
   Sys.setenv(SWI_HOME_DIR=options()$rolog.home)
-  if(!rolog_init())
+  if(commandArgs()[1] == "-e" & commandArgs()[2] == "rolog::swipl()")
+    return(swipl(sigalert=12))
+
+  argv <- "-q" # Suppress welcome message
+  if(.Platform$OS.type == "unix")
+    argv <- c(argv, "--sigalert=0")
+
+  if(!.init(commandArgs()[1], argv))
   {
     warning("rolog: initialization of swipl failed.")  
     return(FALSE)
   }
 
-  packageStartupMessage(options()$rolog.message)
+  msg <- options()$rolog.message
+  if(msg != "")
+    packageStartupMessage(msg)
 
-  # Commented out, needs swipl version 9
+  if(.Platform$OS.type == "windows")
+    R <- file.path(R.home("bin"), "R.exe")
+  if(.Platform$OS.type == "unix")
+    R <- file.path(R.home("bin"), "R")
+
+  .prolog("dynamic(prolog:prolog_tool/4)")
+  Rcmd <- sprintf("asserta(prolog:prolog_tool(swipl, '%s', Argv, 
+                  ['-s', '-e', 'rolog::swipl()', '--args' | Argv]))", R)
+  .prolog(Rcmd)
+
+  parent <- parent.env(environment())
+  reg.finalizer(parent, .finalize, onexit=TRUE)
+
   W1 <- once(call("message_to_string", quote(threads), expression(W)))
   W2 <- once(call("message_to_string", quote(address_bits), expression(W)))
   W3 <- once(call("message_to_string", quote(version), expression(W)))
@@ -101,9 +122,13 @@
 
 .onDetach <- function(libpath)
 {
-  # Clear any open queries
+  .finalize()
+}
+
+.finalize <- function(env)
+{
   clear() 
-  if(!rolog_done())
+  if(!.done())
     stop("rolog: not initialized.")
 
   home = options()$rolog.swi_home_dir
@@ -113,30 +138,40 @@
     Sys.setenv(SWI_HOME_DIR=home)
 }
 
-#' Start prolog
+#' Invoke SWI-Prolog
+#' 
+#' This function is internally used to emulate swipl -g goal using
+#' the R program: R -e "rolog::swipl()" -q --no-echo --args -g goal
 #'
-#' @param argv1
-#' file name of the R executable
+#' @param sigalert
+#' Use a different alert signal than SIGUSR2 (ignored on Windows)
 #'
 #' @return
-#' `TRUE` on success
-#' 
-#' @details 
-#' SWI-prolog is automatically initialized when the rolog library is loaded, so
-#' this function is normally not directly invoked.
-#'
-rolog_init <- function(argv1=commandArgs()[1])
+#' nothing useful
+swipl <- function(sigalert=NA)
 {
-  .init(argv1)
+  if(!options()$rswipl.ok)
+    return(FALSE)
+
+  argv <- NULL
+  if(!is.na(sigalert) & .Platform$OS.type == "unix")
+    argv <- c(argv, sprintf("--sigalert=%i", sigalert))
+  argv <- c(commandArgs(TRUE), argv)
+
+  Sys.setenv(SWI_HOME_DIR=options()$rswipl.home)
+  if(!.init(commandArgs()[1], argv))
+  {
+    warning("rswipl: running swipl failed.")
+    return(FALSE)
+  }
+  invisible()
 }
 
-#' Clean up when detaching the library
-#' 
-#' @return
-#' `TRUE` on success
-rolog_done <- function()
+# Call Prolog with a string
+.prolog <- function(S)
 {
-  .done()
+  once(call(",", call("term_string", expression(Term), S), 
+    call("call", expression(Term))))
 }
 
 #' Check if rolog is properly loaded

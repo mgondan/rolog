@@ -115,13 +115,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // init_
-LogicalVector init_(String argv0);
-RcppExport SEXP _rolog_init_(SEXP argv0SEXP) {
+LogicalVector init_(String argv0, CharacterVector arglist);
+RcppExport SEXP _rolog_init_(SEXP argv0SEXP, SEXP arglistSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< String >::type argv0(argv0SEXP);
-    rcpp_result_gen = Rcpp::wrap(init_(argv0));
+    Rcpp::traits::input_parameter< CharacterVector >::type arglist(arglistSEXP);
+    rcpp_result_gen = Rcpp::wrap(init_(argv0, arglist));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -146,7 +147,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_rolog_usemodule_", (DL_FUNC) &_rolog_usemodule_, 1},
     {"_rolog_portray_", (DL_FUNC) &_rolog_portray_, 2},
     {"_rolog_call_", (DL_FUNC) &_rolog_call_, 1},
-    {"_rolog_init_", (DL_FUNC) &_rolog_init_, 1},
+    {"_rolog_init_", (DL_FUNC) &_rolog_init_, 2},
     {"_rolog_done_", (DL_FUNC) &_rolog_done_, 0},
     {NULL, NULL, 0}
 };

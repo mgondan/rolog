@@ -9,9 +9,9 @@ as.rolog(query = quote(member(.X, ""[a, "b", 3L, 4, (pi), TRUE, .Y])))
 \arguments{
 \item{query}{an R call representing a Prolog query with prolog-like syntax,
 e.g., `member(.X, ""[a, b, .Y])` for use in [query()], [once()], 
-and [findall()]. The argument is translated to Rolog's representation, 
+and [findall()]. The argument is translated to rolog's representation, 
 with R calls corresponding to Prolog terms and R expressions corresponding to
-Prolog variables. Variables and expressions in parentheses are evaluated.}
+Prolog variables. Single expressions in parentheses are evaluated.}
 }
 \description{
 Translate simplified to canonical representation

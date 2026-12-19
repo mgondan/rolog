@@ -1412,13 +1412,14 @@ PREDICATE(r_eval, 2)
 // The SWI system should not be initialized twice; therefore, we keep track of
 // its status.
 bool pl_initialized = false ;
+const char** pl_argv = NULL ;
 
 // Initialize SWI-prolog. This needs a list of the command-line arguments of 
 // the calling program, the most important being the name of the main 
-// executable, argv[0]. I added "-q" to suppress SWI prolog's welcome message
-// which is shown in .onAttach anyway.
+// executable, argv[0]. It makes sense to add "-q" to suppress SWI-prolog's
+// welcome message which is shown in .onAttach anyway.
 // [[Rcpp::export(.init)]]
-LogicalVector init_(String argv0)
+LogicalVector init_(String argv0, CharacterVector arglist)
 {
   if(pl_initialized)
     warning("Please do not initialize SWI-prolog twice in the same session.") ;
@@ -1426,12 +1427,13 @@ LogicalVector init_(String argv0)
   // Prolog documentation requires that argv is accessible during the entire 
   // session. I assume that this pointer is valid during the whole R session,
   // and that I can safely cast it to const.
-  const int argc = 2 ;
-  const char* argv[argc] ;
-  argv[0] = argv0.get_cstring() ;
-  argv[1] = "-q" ;
-  if(!PL_initialise(argc, (char**) argv))
-    stop("rolog_init: initialization failed.") ;
+  R_xlen_t argc = 1 + arglist.size() ;
+  pl_argv = new const char*[argc] ;
+  pl_argv[0] = argv0.get_cstring() ;
+  for(R_xlen_t i=1 ; i<argc ; i++)
+    pl_argv[i] = arglist(i - 1) ;
+  if(!PL_initialise(argc, (char**) pl_argv))
+    stop("rolog: initialization failed.") ;
 
   pl_initialized = true ;  
   return true ;
@@ -1451,6 +1453,7 @@ LogicalVector done_()
 
   PL_cleanup(0) ;
   pl_initialized = false ;
+  delete [] pl_argv ;
   return true ;
 }
 

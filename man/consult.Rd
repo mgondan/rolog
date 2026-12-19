@@ -21,5 +21,5 @@ findall(call("ancestor", quote(pam), expression(X)))
 
 }
 \seealso{
-\code{\link[=once]{once()}}, \code{\link[=findall]{findall()}}, and \code{\link[=query]{query()}}/\code{\link[=submit]{submit()}}/\code{\link[=clear]{clear()}} for executing queries
+\code{\link[=once]{once()}}, \code{\link[=findall]{findall()}}, and \code{\link[=usemodule]{usemodule()}} for other convenience functions
 }

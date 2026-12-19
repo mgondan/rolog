@@ -67,11 +67,11 @@
   if(!is.na(plbase))
     return(plbase)
 
-  plbase <- .path(warn)
+  plbase <- .rswipl(warn)
   if(!is.na(plbase))
     return(plbase)
 
-  plbase <- .rswipl(warn)
+  plbase <- .path(warn)
   if(!is.na(plbase))
     return(plbase)
 
