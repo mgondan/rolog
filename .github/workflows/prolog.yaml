@@ -34,6 +34,7 @@ jobs:
           sudo apt-add-repository ppa:swi-prolog/devel
           sudo apt-get update
           sudo apt-get install swi-prolog
+          sudo apt-get satisfy "swi-prolog (>= 11.0.2)"
         shell: bash
 
       - name: Check installation
