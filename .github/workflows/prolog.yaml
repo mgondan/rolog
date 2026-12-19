@@ -27,7 +27,15 @@ jobs:
           echo "R_LIBS=$HOME/Rlibs" >> ~/.Renviron
           R -e "library(RInside); library(Rcpp)"
           echo "R_LIBS_USER=$HOME/Rlibs" >> $GITHUB_ENV
-          
+    
+      - name: Include deb-src repositories in sources.list
+        run: |
+          sudo tee -a /etc/apt/sources.list <<EOF
+          deb-src http://archive.ubuntu.com/ubuntu/ $(lsb_release -sc) main restricted universe multiverse
+          deb-src http://archive.ubuntu.com/ubuntu/ $(lsb_release -sc)-updates main restricted universe multiverse
+          deb-src http://archive.ubuntu.com/ubuntu/ $(lsb_release -sc)-security main restricted universe multiverse
+          EOF
+    
       - name: Install SWI-Prolog on Linux
         if: runner.os == 'Linux'
         run: |
