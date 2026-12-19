@@ -31,10 +31,22 @@ jobs:
       - name: Install SWI-Prolog on Linux
         if: runner.os == 'Linux'
         run: |
-          sudo apt-add-repository ppa:swi-prolog/devel
           sudo apt-get update
-          sudo apt-get install swi-prolog
-          sudo apt-get satisfy "swi-prolog (>= 11.0.2)"
+        
+          git clone https://github.com/SWI-Prolog/swipl-devel.git
+          cd swipl-devel
+          git submodule update --init --remote --recursive
+          git checkout --recurse-submodules V11.1.2
+          sudo apt-get build-dep -y swi-prolog
+
+          mkdir build
+          cd build
+          cmake -DCMAKE_INSTALL_PREFIX=$HOME -DCMAKE_BUILD_TYPE=PGO -DSWIPL_PACKAGES_JAVA=OFF -DINSTALL_DOCUMENTATION=OFF -G Ninja ..
+          ninja
+          ctest -j $(nproc) --output-on-failure
+          ninja install
+
+          echo "$HOME/bin" >> $GITHUB_PATH
         shell: bash
 
       - name: Check installation
