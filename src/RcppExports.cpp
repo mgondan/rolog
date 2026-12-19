@@ -136,6 +136,15 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// toplevel_
+void toplevel_();
+RcppExport SEXP _rolog_toplevel_() {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    toplevel_();
+    return R_NilValue;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_rolog_query_", (DL_FUNC) &_rolog_query_, 3},
@@ -149,6 +158,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_rolog_call_", (DL_FUNC) &_rolog_call_, 1},
     {"_rolog_init_", (DL_FUNC) &_rolog_init_, 2},
     {"_rolog_done_", (DL_FUNC) &_rolog_done_, 0},
+    {"_rolog_toplevel_", (DL_FUNC) &_rolog_toplevel_, 0},
     {NULL, NULL, 0}
 };
 

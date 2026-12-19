@@ -45,3 +45,7 @@
     .Call('_rolog_done_', PACKAGE = 'rolog')
 }
 
+.toplevel <- function() {
+    invisible(.Call('_rolog_toplevel_', PACKAGE = 'rolog'))
+}
+

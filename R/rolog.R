@@ -150,7 +150,7 @@
 #' nothing useful
 swipl <- function(sigalert=NA)
 {
-  if(!options()$rswipl.ok)
+  if(!options()$rolog.ok)
     return(FALSE)
 
   argv <- NULL
@@ -158,13 +158,13 @@ swipl <- function(sigalert=NA)
     argv <- c(argv, sprintf("--sigalert=%i", sigalert))
   argv <- c(commandArgs(TRUE), argv)
 
-  Sys.setenv(SWI_HOME_DIR=options()$rswipl.home)
+  Sys.setenv(SWI_HOME_DIR=options()$rolog.home)
   if(!.init(commandArgs()[1], argv))
   {
-    warning("rswipl: running swipl failed.")
+    warning("rolog: running swipl failed.")
     return(FALSE)
   }
-  invisible()
+  invisible(.toplevel())
 }
 
 # Call Prolog with a string

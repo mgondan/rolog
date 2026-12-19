@@ -1457,8 +1457,15 @@ LogicalVector done_()
   return true ;
 }
 
+// [[Rcpp::export(.toplevel)]]
+void toplevel_()
+{
+  int status = PL_toplevel() ? 0 : 1 ;
+  PL_halt(status) ;
+}
+
 #endif // RPACKAGE
- 
+
 #ifdef PROLOGPACK
 
 #include "SWI-cpp2.h"
@@ -1513,7 +1520,7 @@ PREDICATE(r_eval_, 1)
     PlCompound context("context", PlTermv(PlTerm_string("foreign r_eval_/2"), PlTerm_string(ex.what()))) ;
     throw PlExceptionFromTerm(PlCompound("error", PlTermv(syntax, context))) ;
   }
-  
+
   catch(const std::exception& ex)
   {
     PlCompound syntax("evaluation_error", PlTermv(A1)) ;
